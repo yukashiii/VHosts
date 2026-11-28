@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.net.VpnService
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.OpenableColumns
 import android.view.Gravity
 import android.widget.Button
@@ -17,6 +19,7 @@ class MainActivity : Activity() {
 
     private val reqPick = 1
     private val reqVpn = 2
+    private val handler = Handler(Looper.getMainLooper())
 
     private lateinit var fileInfo: TextView
     private lateinit var status: TextView
@@ -97,28 +100,33 @@ class MainActivity : Activity() {
     private fun toggleVpn() {
         if (HostsVpnService.running) {
             startService(Intent(this, HostsVpnService::class.java).setAction(HostsVpnService.ACTION_STOP))
-            HostsVpnService.running = false
-            refresh()
+            handler.postDelayed({ refresh() }, 500)
             return
         }
         val prep = VpnService.prepare(this)
-        if (prep != null) startActivityForResult(prep, reqVpn) else startVpn()
+        if (prep != null) {
+            Toast.makeText(this, "Meminta izin VPN...", Toast.LENGTH_SHORT).show()
+            startActivityForResult(prep, reqVpn)
+        } else {
+            startVpn()
+        }
     }
 
     private fun startVpn() {
         startService(Intent(this, HostsVpnService::class.java))
-        HostsVpnService.running = true
-        refresh()
+        handler.postDelayed({ refresh() }, 800)
     }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode != RESULT_OK) return
-        when (requestCode) {
-            reqPick -> data?.data?.let { importFile(it) }
-            reqVpn -> startVpn()
+        if (requestCode == reqVpn) {
+            if (resultCode == RESULT_OK) startVpn()
+            else Toast.makeText(this, "Izin VPN ditolak", Toast.LENGTH_LONG).show()
+            return
         }
+        if (resultCode != RESULT_OK) return
+        if (requestCode == reqPick) data?.data?.let { importFile(it) }
     }
 
     private fun importFile(uri: Uri) {
