@@ -1,0 +1,50 @@
+127.0.0.1       localhost
+::1             ip6-localhost
+
+127.0.0.1 v.whatsapp.net
+127.0.0.1 www.recaptcha.net
+127.0.0.1 whatsapp.net
+127.0.0.1 a.ns.whatsapp.net
+127.0.0.1 b.ns.whatsapp.net
+127.0.0.1 c.ns.whatsapp.net
+127.0.0.1 d.ns.whatsapp.net
+127.0.0.1 a.whatsapp.net
+127.0.0.1 b.whatsapp.net
+127.0.0.1 c.whatsapp.net
+127.0.0.1 d.whatsapp.net
+127.0.0.1 api.whatsapp.net
+127.0.0.1 report.whatsapp.net
+127.0.0.1 scontent-fallback.whatsapp.net
+127.0.0.1 webtp.whatsapp.net
+127.0.0.1 localhost.whatsapp.net
+127.0.0.1 stati3.whatsapp.net
+127.0.0.1 nlows.whatsapp.net
+127.0.0.1 57.145.21.32
+127.0.0.1 57.144.231.32
+127.0.0.1 57.144.119.32
+127.0.0.1 57.144.199.32
+
+#ip6
+
+::1 v.whatsapp.net
+::1 www.recaptcha.net
+::1 whatsapp.net
+::1 a.ns.whatsapp.net
+::1 b.ns.whatsapp.net
+::1 c.ns.whatsapp.net
+::1 d.ns.whatsapp.net
+::1 a.whatsapp.net
+::1 b.whatsapp.net
+::1 c.whatsapp.net
+::1 d.whatsapp.net
+::1 api.whatsapp.net
+::1 report.whatsapp.net
+::1 scontent-fallback.whatsapp.net
+::1 webtp.whatsapp.net
+::1 localhost.whatsapp.net
+::1 stati3.whatsapp.net
+::1 nlows.whatsapp.net
+::1 57.145.21.32
+::1 57.144.231.32
+::1 57.144.119.32
+::1 57.144.199.32
