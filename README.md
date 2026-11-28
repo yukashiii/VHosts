@@ -1,36 +1,34 @@
-# Virtual Hosts Reader (No Root)
+# Virtual Hosts Reader v1.1 (No Root)
 
-A minimal Android VPN-based hosts reader. It downloads a hosts-format text file over HTTPS and applies IPv4 A-record mappings through a local Android `VpnService`. It does **not** modify `/system/etc/hosts` and does not require root.
+Android VPN-based hosts reader. It fetches a hosts-format text file over HTTPS and applies host mappings through a local Android `VpnService`; it does not modify `/system/etc/hosts` and does not require root.
+
+## Default hosts URL
+
+`https://raw.githubusercontent.com/yukashiii/VHosts/refs/heads/main/hosts`
+
+The URL is prefilled in the app. You can replace it in the URL field. Use **Refresh Hosts** to fetch an updated file while the VPN is active.
 
 ## Build with GitHub Actions
 
-1. Create a new GitHub repository.
-2. Upload the contents of this project to the repository root.
-3. Open **Actions** and enable workflows if GitHub asks.
-4. Run **Build Android APK** manually, or push to `main`/`master`.
-5. Download the `VirtualHostsReader-debug` artifact from the completed workflow.
+1. Upload the contents of this project to the root of a GitHub repository (not the ZIP itself).
+2. Open **Actions** and enable workflows if prompted.
+3. Run **Build Android APK**, or push a commit to `main`/`master`.
+4. Download the `VirtualHostsReader-debug` artifact from the completed workflow.
 
-## Use
+The workflow uses JDK 17 and Gradle 8.9. Java and Kotlin compilation targets are both set to JVM 17.
 
-1. Install the APK on Android.
-2. Open the app and enter a trusted HTTPS URL containing hosts-format lines, for example:
-   `https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts`
-3. Tap **Aktifkan VPN & muat hosts** and approve Android's VPN permission dialog.
-4. Tap **Matikan VPN** to stop.
+## Hosts file behavior
 
-## Important technical limitations
+- Supports IPv4 addresses (A records) and IPv6 addresses (AAAA records), including `127.0.0.1` and `::1` mappings.
+- Reads standard hosts lines: `IP domain [alias ...]`.
+- Hosts entries are used for A/AAAA lookups. Unmapped domains are forwarded to public DNS resolvers 1.1.1.1 and 8.8.8.8 over UDP/53.
+- The app reports how many distinct domain names were loaded and exposes a Refresh Hosts button.
 
-- This is a starter implementation, not a production-hardened VPN/DNS client.
-- It currently handles IPv4 UDP DNS queries and A records. IPv6 DNS, TCP DNS, EDNS corner cases, DNSSEC validation, and advanced DNS packet handling are not fully implemented.
-- Apps using their own DNS-over-HTTPS/DoT, hard-coded IPs, or IPv6 paths may bypass the hosts mapping.
+## Limitations and privacy
+
+- This is an experimental starter project, not a production-hardened DNS/VPN implementation. Test on the target Android device before relying on it.
+- DNS upstream queries for domains not in the hosts file are sent unencrypted to Cloudflare (1.1.1.1) or Google (8.8.8.8) over UDP/53. Review this privacy trade-off.
+- The tunnel currently intercepts IPv4 UDP DNS traffic only. It answers both A and AAAA record questions carried over that IPv4 DNS transport. IPv6 transport DNS, TCP DNS, DNSSEC validation, EDNS edge cases, and fragmented packets are not fully supported.
+- Apps using their own DNS-over-HTTPS/DoT, hard-coded IPs, or private DNS settings may bypass the hosts mappings.
 - Android permits only one active VPN service per user/profile.
-- Unknown names are forwarded to Cloudflare DNS over HTTPS. Review the DNS provider and privacy implications before use.
-- Use only hosts URLs you trust. A malicious or oversized list can degrade performance.
-- This starter uses a VPN route for DNS interception. Test on your target Android versions before relying on it.
-- The forwarding implementation is intentionally minimal; a production release should use a tested DNS library, protect the DoH socket correctly, add foreground-service notification handling for modern Android, and include robust packet validation.
-
-## Project structure
-
-- `app/src/main/java/.../MainActivity.kt` — simple URL input and VPN controls
-- `HostsVpnService.kt` — hosts download, VPN tunnel and DNS handling
-- `.github/workflows/android.yml` — GitHub Actions APK build
+- The app does not modify the Android system hosts file.
